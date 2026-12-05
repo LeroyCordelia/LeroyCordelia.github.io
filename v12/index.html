@@ -190,13 +190,31 @@ function V12Core(sr, seed){
     return t;
   }
   function inHold(){ return m.holdT > 0 && (tNow - m.holdT) < 8; }
+  /* Three-beat big-cam lope: soft "po", heavy "TAY", soft "to". Depth 1 is the full pattern. */
+  function potatoShape(ph){
+    function lobe(u){ u = u < 0 ? 0 : u > 1 ? 1 : u; return Math.sin(u * Math.PI); }
+    var g, rpm, bump;
+    if (ph < 0.18) {
+      var hit = lobe(ph / 0.18);
+      g = 0.22 + 0.16 * hit; rpm = -90 + 15 * hit; bump = 0;
+    } else if (ph < 0.40) {
+      var hit2 = Math.pow(lobe((ph - 0.18) / 0.22), 0.45);
+      g = 0.30 + 2.15 * hit2; rpm = -20 + 210 * hit2; bump = hit2;
+    } else if (ph < 0.66) {
+      var hit3 = lobe((ph - 0.40) / 0.26);
+      g = 0.18 + 0.14 * hit3; rpm = -110 + 12 * hit3; bump = 0;
+    } else {
+      g = 0.20; rpm = -95; bump = 0;
+    }
+    return { g: g, rpm: rpm, bump: bump };
+  }
 
   var tNow = 0, queue = [];
   var m = { st:'off', stT:0, rpm:0, thr:0, pedal:0, mode:'auto', gear:1, v:0, drive:false, shift:null, lastShift:-9,
     cutT:0, cutLock:0, rpmDip:0, popE:0, launchHold:false, launchAuto:0, launchSlip:0, fire:0, starter:0, crankRpm:0,
     catchT:-1, igniteAt:1.3, aSm:0, thrSim:0, shiftHeat:0, popRate:0, load:0, comp:0, popAmp:0.6, sputT:0, sputV:1, bog:0,
     holdT:-99, blipT:0, rpmRate:0, prevRpm:0, huntPh:0, huntR:0, engId:'v12', pending:null, spool:0, prevThr:0, bov:0,
-    lopPh:0, lopG:1, lopTarget:1, brapPh:0 };
+    lopPh:0, lopG:1, lopTarget:1, brapPh:0, lopeRev:0, potG:1, potBump:0, thumpEnv:0, thumpArm:1, thumpPh:0, thumpF:70 };
   var gps = { t:-99, mph:0, pt:-99, pmph:0, acc:0, n:0 };
   var banks = {};
   function applyEngine(s){
@@ -352,11 +370,19 @@ function V12Core(sr, seed){
     m.rpmRate += (inst - m.rpmRate) * 0.25; m.prevRpm = rpm;
     m.rpmOut = clamp(rpm - m.rpmDip, 0, LIMIT + 700);
     if (m.bog > 0) { m.rpmOut = Math.max(0, m.rpmOut - m.bog * 900); m.bog = Math.max(0, m.bog - dt * 5); }
-    if (CAM && m.st === 'run' && m.thr < 0.22 && m.rpmOut < IDLE * 1.9 && !m.launchHold) {
-      m.huntPh += dt * 1.7;
-      m.huntR += ((rn() * CAM.hunt * 0.35) - m.huntR) * Math.min(1, dt * 3);
-      m.rpmOut = Math.max(400, m.rpmOut + Math.sin(m.huntPh) * CAM.hunt + m.huntR);
-    }
+    if (CAM && m.st === 'run' && !m.launchHold) {
+      var zone = 0;
+      if (m.rpm < 1500 && (m.thr < 0.42 || m.rpmRate < -80)) zone = clamp((1500 - m.rpm) / 620, 0, 1);
+      m.lopeRev += (Math.max(420, m.rpm) / 60) * dt;
+      var ph = m.lopeRev / 6; ph = ph - Math.floor(ph);
+      var env = potatoShape(ph);
+      var depth = (CAM.lope || 0) * zone;
+      m.potG = 1 + (env.g - 1) * depth;
+      m.potBump = env.bump * depth;
+      if (depth > 0.03) m.rpmOut = Math.max(460, m.rpmOut + env.rpm * depth);
+      if (m.potBump > 0.62 && m.thumpArm) { m.thumpEnv = 1; m.thumpArm = 0; m.thumpF = 76; }
+      else if (m.potBump < 0.18) m.thumpArm = 1;
+    } else { m.potG = 1; m.potBump = 0; }
     if (m.blipT > 0) m.blipT -= dt;
     if (!m.shift && !freeRev && (m.mode === 'auto' || m.drive)) autoGear(thrE);
 
@@ -590,7 +616,7 @@ function V12Core(sr, seed){
       var synthMix = hasSamp ? clamp((play - cover) / Math.max(500, LIMIT - cover), 0, 1) : 1;
       var thrNow = m.thr;
       var gOnE = Math.sin(clamp(thrNow, 0, 1) * 1.5707963), gOffE = Math.cos(clamp(thrNow, 0, 1) * 1.5707963);
-      var nearIdle = play < IDLE * 1.8 && thrNow < 0.34;
+      var nearIdle = CAM ? (play < 1500 && thrNow < 0.45) : (play < IDLE * 1.8 && thrNow < 0.34);
       var overrun = thrNow < 0.12 && play > IDLE * 2.3;
       if (TURBO) {
         var spT = thrNow * (0.28 + 0.72 * rf), spTau = spT > m.spool ? 0.4 : 0.15;
@@ -641,24 +667,23 @@ function V12Core(sr, seed){
           if (hasSamp) {
             var sOn = mixPair(pon, play), sOff = poff ? mixPair(poff, play) : sOn;
             var sm = poff ? (sOn * gOnE + sOff * gOffE) : sOn;
-            if (CAM && nearIdle) {
-              m.lopPh += Math.max(6, play / 60 * CYL / 2) / sr;
-              if (m.lopPh >= 1) {
-                m.lopPh -= Math.floor(m.lopPh);
-                var drop = 0.05 + 0.22 * CAM.lope;
-                m.lopTarget = rnd() < drop ? Math.max(0.34, 0.62 - 0.12 * CAM.lope) : (0.88 + 0.12 * rnd());
-              }
-              m.lopG += (m.lopTarget - m.lopG) * 0.045;
-              m.brapPh += 2.15 / sr;
-              sm *= m.lopG * (1 - Math.min(0.55, 0.27 * CAM.lope) * (0.5 + 0.5 * Math.sin(TAU * m.brapPh)));
-            }
+            if (CAM) sm *= m.potG;
             sm *= (nearIdle ? IDLEBOOST : 1) * (m.blipT > 0 ? 1.55 : 1) * (0.78 + 0.22 * fire);
             var hp = sm - prevSmp; prevSmp = sm;
             if (RASP) sm = Math.tanh(sm * (1.1 + 0.9 * RASP)) + hp * 0.28 * RASP;
             lpSmp += (sm - lpSmp) * (nearIdle ? 0.09 : 0.025);
-            if (nearIdle) sm += lpSmp * 0.7;
+            if (nearIdle) sm += lpSmp * (CAM ? 0.35 + 0.9 * Math.max(0, m.potG - 0.4) : 0.7);
             if (overrun) sm = lpSmp * 0.72 + hp * 0.15;
             body += sm;
+            if (CAM && m.thumpEnv > 0.004) {
+              m.thumpF += (34 - m.thumpF) * 0.0035;
+              m.thumpPh += m.thumpF / sr;
+              var envT = m.thumpEnv * m.thumpEnv;
+              var th = (Math.sin(TAU * m.thumpPh) * 0.82 + Math.sin(TAU * m.thumpPh * 2) * 0.12) * envT * 0.95 * Math.min(1.15, CAM.lope);
+              var knock = rn() * envT * 0.05 * CAM.lope;
+              body += th + knock;
+              m.thumpEnv *= Math.exp(-1 / (sr * 0.055));
+            }
           }
           l = body + svfBP(sIL, wn) * gI * intakeAm * (hasSamp ? 0.35 : 1) + svfBP(sRL, wn2) * gR * e3 * (hasSamp ? 0.45 : 2.2);
           r = body + svfBP(sIR, wn2) * gI * intakeAm * (hasSamp ? 0.35 : 1) + svfBP(sRR, wn) * gR * e3 * (hasSamp ? 0.45 : 2.2);
@@ -778,14 +803,14 @@ async function buildGraph(ctx, o){
 }
 
 var CAMS = {
-  mild: { id: 'mild', idle: 780, hunt: 45, lope: 0.28, pop: 0.55, lowEnd: 1.12, top: 0.84 },
-  big: { id: 'big', idle: 880, hunt: 130, lope: 1, pop: 1, lowEnd: 0.72, top: 1.08 },
-  race: { id: 'race', idle: 1100, hunt: 150, lope: 1.4, pop: 1.4, lowEnd: 0.5, top: 1.28 }
+  mild: { id: 'mild', idle: 765, hunt: 18, lope: 0.32, pop: 0.5, lowEnd: 1.12, top: 0.84 },
+  big: { id: 'big', idle: 775, hunt: 0, lope: 1.05, pop: 1, lowEnd: 0.72, top: 1.08 },
+  race: { id: 'race', idle: 900, hunt: 0, lope: 1.12, pop: 1.2, lowEnd: 0.55, top: 1.22 }
 };
 var V12_TQ = [[0,0.5],[1000,0.52],[2500,0.7],[4000,0.88],[5500,0.96],[7000,1],[8200,0.95],[9000,0.86],[10000,0.7]];
 var ENGINES = [
   { id:'v12', name:'Italian V12', bank:'v12', cyl:12, idle:1000, redline:9000, launch:5500, gears:7, top:[42,66,92,122,155,190,215], fly:1, tq:V12_TQ, color:'#e5231b', rasp:0.15, idleBoost:1 },
-  { id:'cammer429', name:'1969 Ford 429 Cammer V8', bank:'v8', cyl:8, idle:880, redline:7000, launch:4300, gears:4, top:[46,78,114,158], fly:0.4, tq:[[0,0.32],[700,0.4],[1400,0.55],[2500,0.82],[3600,1],[5000,1.08],[6200,0.96],[7000,0.8],[8000,0.55]], color:'#e6a23c', chain:true, cammable:true, rasp:1, idleBoost:1.85 },
+  { id:'cammer429', name:'1969 Ford 429 Cammer V8', bank:'v8', cyl:8, idle:775, redline:7000, launch:4300, gears:4, top:[46,78,114,158], fly:0.4, tq:[[0,0.32],[700,0.4],[1400,0.55],[2500,0.82],[3600,1],[5000,1.08],[6200,0.96],[7000,0.8],[8000,0.55]], color:'#e6a23c', chain:true, cammable:true, rasp:1, idleBoost:1.55 },
   { id:'flat6', name:'Flat-Six Boxer', bank:'flat6', cyl:6, idle:900, redline:9000, launch:5600, gears:7, top:[40,62,88,116,146,176,206], fly:0.88, tq:V12_TQ, color:'#4aa3ff', rasp:0.35, idleBoost:1 },
   { id:'i6t', name:'Turbo Inline-Six', bank:'i6', cyl:6, idle:800, redline:7500, launch:4200, gears:6, top:[36,60,88,118,152,190], fly:0.7, tq:[[0,0.4],[800,0.48],[1800,0.62],[3000,0.9],[4500,1.12],[6000,1.05],[7500,0.9],[8500,0.7]], color:'#3dce8a', turbo:true, rasp:0.2, idleBoost:1 },
   { id:'v10', name:'V10 Supercar', bank:'v10', cyl:10, idle:1200, redline:8700, launch:5400, gears:7, top:[38,60,84,112,142,172,204], fly:0.92, tq:V12_TQ, color:'#c86bff', rasp:0.25, idleBoost:1 }
