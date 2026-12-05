@@ -6,7 +6,7 @@
 <style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html,body{margin:0;height:100%;background:#030406;overflow:hidden;overscroll-behavior:none;touch-action:none;
  font-family:"Eurostile","Bank Gothic","DIN Alternate","DIN Condensed","Avenir Next","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:#eee}
-#stage{position:absolute;left:50%;top:50%;width:1600px;height:1000px;transform:translate(-50%,-50%) scale(var(--s,1));transform-origin:center center;
+#stage{--accent:#e5231b;--accent-dim:#ffb0a8;position:absolute;left:50%;top:50%;width:1600px;height:1000px;transform:translate(-50%,-50%) scale(var(--s,1));transform-origin:center center;
  background:radial-gradient(ellipse at 50% 38%,#12151c 0%,#07080c 62%,#030406 100%);overflow:hidden}
 #stage:before{content:"";position:absolute;inset:0;pointer-events:none;
  background:repeating-linear-gradient(45deg,rgba(255,255,255,.018) 0 2px,transparent 2px 5px),repeating-linear-gradient(-45deg,rgba(0,0,0,.25) 0 2px,transparent 2px 5px)}
@@ -15,7 +15,7 @@ html,body{margin:0;height:100%;background:#030406;overflow:hidden;overscroll-beh
 #hdr{left:40px;top:14px;width:1520px;height:66px;display:flex;align-items:center;gap:22px}
 #logo{width:58px;height:58px}
 #title{font-size:44px;font-weight:800;font-style:italic;letter-spacing:.14em;text-transform:uppercase;color:#f4f1ea}
-#title b{color:#e5231b;font-weight:800}
+#title b{color:var(--accent);font-weight:800}
 #chips{margin-left:auto;display:flex;gap:14px}
 .chip{padding:10px 22px;border:2px solid #2b303a;border-radius:30px;font-size:22px;letter-spacing:.14em;text-transform:uppercase;color:#8d95a3;background:#0b0d12;white-space:nowrap}
 .chip.on{color:#ffcf4a;border-color:#8a6a1c;box-shadow:0 0 18px rgba(255,190,40,.25)}
@@ -27,30 +27,37 @@ html,body{margin:0;height:100%;background:#030406;overflow:hidden;overscroll-beh
 .btn:active,.btn.down{transform:scale(.975);background:linear-gradient(180deg,#14171e,#0a0b0f)}
 .btn small{font-size:21px;font-weight:600;font-style:normal;letter-spacing:.08em;color:#8d95a3;margin-top:8px;text-transform:none;text-align:center;padding:0 14px;line-height:1.15}
 .btn.dis{opacity:.35;pointer-events:none}
-#start{left:40px;top:100px;width:420px;height:180px;font-size:68px;border-color:#a3150f;
+#col{position:absolute;left:40px;top:88px;width:420px;height:884px;display:flex;flex-direction:column;gap:10px}
+#col>.btn,#col>#modes,#col>#vol,#col>#cams{position:relative;left:auto;top:auto;width:auto}
+#engBtn{flex:0 0 84px;height:84px;font-size:25px;line-height:1.08;letter-spacing:.06em;padding:0 16px;text-align:center;border-color:var(--accent)}
+#cams{flex:0 0 auto;height:0;display:none;gap:8px}
+#cams.show{display:flex;height:72px;flex-basis:72px}
+#cams .btn{position:relative;flex:1;height:72px;font-size:26px;border-radius:18px}
+#cams .btn.sel{border-color:var(--accent);color:#fff6e4}
+#start{flex:1.15;min-height:128px;height:auto;font-size:60px;border-color:#a3150f;
  background:radial-gradient(ellipse at 50% 20%,#c01d14 0%,#7e0f0a 60%,#4a0805 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.25),0 0 34px rgba(229,35,27,.35),0 8px 22px rgba(0,0,0,.6)}
 #start small{color:#ffd0cb}
 #start[data-st=crank]{animation:pulse .5s infinite alternate;background:radial-gradient(ellipse at 50% 20%,#d68a12,#85500a 60%,#4a2c05);border-color:#d99a22}
 #start[data-st=run]{background:linear-gradient(180deg,#1e222b,#0d0f14);border-color:#a3150f;box-shadow:inset 0 2px 0 rgba(255,255,255,.07),0 0 20px rgba(229,35,27,.2),0 8px 22px rgba(0,0,0,.6)}
 #start[data-st=run] small{color:#8d95a3}
 @keyframes pulse{from{filter:brightness(.8)}to{filter:brightness(1.25)}}
-#drive{left:40px;top:300px;width:420px;height:200px;font-size:84px;border-color:#7a5a12;
+#drive{flex:1.25;min-height:150px;height:auto;font-size:72px;border-color:#7a5a12;
  background:radial-gradient(ellipse at 50% 15%,#2b2410 0%,#16130a 70%);color:#ffd45e}
 #drive small{color:#c6b27a;font-size:22px}
 #drive.on{font-size:68px;border-color:#ffc31f;background:radial-gradient(ellipse at 50% 15%,#a87710 0%,#5b4008 62%,#2b1f04 100%);color:#fff2c4;
  box-shadow:0 0 44px rgba(255,190,30,.45),inset 0 2px 0 rgba(255,255,255,.3),0 8px 22px rgba(0,0,0,.6);animation:glow 1.6s infinite alternate}
 #drive.on small{color:#ffe9a8}
 @keyframes glow{from{box-shadow:0 0 24px rgba(255,190,30,.3),inset 0 2px 0 rgba(255,255,255,.3)}to{box-shadow:0 0 56px rgba(255,190,30,.6),inset 0 2px 0 rgba(255,255,255,.3)}}
-#demo{left:40px;top:512px;width:420px;height:58px;font-size:23px;border-radius:16px;flex-direction:row}
+#demo{flex:0 0 54px;height:54px;font-size:22px;border-radius:16px;flex-direction:row}
 #demo.on{border-color:#ffc31f;color:#ffd45e}
-#modes{left:40px;top:588px;width:420px;height:96px;display:flex;gap:10px}
+#modes{height:88px;flex:0 0 88px;display:flex;gap:10px}
 #modes .btn{position:relative;flex:1;font-size:27px;border-radius:18px}
 #modes .btn.sel{border-color:#e5231b;color:#fff;background:linear-gradient(180deg,#5a0f0b,#2a0705);box-shadow:0 0 18px rgba(229,35,27,.3)}
-#launch{left:40px;top:702px;width:420px;height:128px;font-size:44px}
+#launch{flex:0 0 108px;height:108px;font-size:40px}
 #launch small{font-size:20px;margin-top:4px}
 #launch.hold{border-color:#4aa3ff;color:#bfe0ff;background:linear-gradient(180deg,#0e2a4a,#07131f);box-shadow:0 0 34px rgba(60,150,255,.5);animation:pulse .12s infinite alternate}
 #launch.go{border-color:#ffc31f;color:#fff2c4}
-#vol{left:40px;top:848px;width:420px;height:104px;border:3px solid #2a2f39;border-radius:22px;background:linear-gradient(180deg,#14171e,#0b0d12);display:flex;align-items:center;gap:14px;padding:0 18px}
+#vol{flex:0 0 92px;height:92px;border:3px solid #2a2f39;border-radius:22px;background:linear-gradient(180deg,#14171e,#0b0d12);display:flex;align-items:center;gap:14px;padding:0 18px}
 #vol label{font-size:21px;letter-spacing:.14em;color:#8d95a3;font-weight:700;width:68px;line-height:1.1}
 #volr{flex:1;-webkit-appearance:none;appearance:none;height:30px;border-radius:15px;background:linear-gradient(90deg,#e5231b var(--p,70%),#262b35 var(--p,70%));outline:none;touch-action:none}
 #volr::-webkit-slider-thumb{-webkit-appearance:none;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#bbb 60%,#777);border:4px solid #111;box-shadow:0 3px 8px rgba(0,0,0,.7)}
@@ -67,7 +74,9 @@ html,body{margin:0;height:100%;background:#030406;overflow:hidden;overscroll-beh
 #leds.cut i{background:#5aa8ff!important;box-shadow:0 0 18px #5aa8ff!important}
 #rpmd{left:500px;top:290px;width:600px;text-align:center;font-size:30px;letter-spacing:.2em;color:#8d95a3;font-weight:700}
 #rpmd b{display:block;font-size:20px;letter-spacing:.35em;color:#59606d;margin-top:-4px}
-#gear{left:500px;top:345px;width:600px;text-align:center;font-size:170px;line-height:1;font-weight:800;font-style:italic;color:#f4f1ea;text-shadow:0 0 30px rgba(255,255,255,.12)}
+#gear{left:500px;top:330px;width:600px;text-align:center;font-size:150px;line-height:.86;font-weight:800;font-style:italic;color:#f4f1ea;text-shadow:0 0 30px rgba(255,255,255,.12)}
+#holdb{display:block;height:0;overflow:hidden;font-size:30px;line-height:1.1;letter-spacing:.34em;font-style:normal;font-weight:800;color:var(--accent)}
+#holdb.on{height:34px}
 #mph{left:500px;top:535px;width:600px;text-align:center;font-size:66px;font-weight:800;font-style:italic;color:#ffd45e;letter-spacing:.04em}
 #mph small{font-size:26px;letter-spacing:.2em;color:#a58b3d;font-style:normal;margin-left:10px}
 .pad{top:748px;width:290px;height:150px;font-size:52px;border-radius:26px 26px 60px 60px}
@@ -92,6 +101,19 @@ html,body{margin:0;height:100%;background:#030406;overflow:hidden;overscroll-beh
 #splash h1 b{color:#e5231b}
 #splash p{font-size:40px;letter-spacing:.2em;color:#ffd45e;margin:20px 0 6px;animation:pulse .8s infinite alternate}
 #splash small{font-size:24px;color:#8d95a3;letter-spacing:.1em;max-width:1100px;line-height:1.4}
+#sheet{position:absolute;inset:0;z-index:40;display:none;flex-direction:column;gap:16px;padding:34px 48px 28px;background:rgba(3,4,6,.95)}
+#sheet.show{display:flex}
+#sheet h2{margin:0;font-size:40px;font-style:italic;letter-spacing:.12em;font-weight:800}
+#grid{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#grid button{border-radius:26px;border:4px solid #2a2f39;background:linear-gradient(180deg,#1b1f28,#0d0f14);color:#f4f1ea;font-weight:800;font-style:italic;letter-spacing:.06em;text-transform:uppercase;font-size:32px;font-family:inherit;cursor:pointer}
+#grid button.on{border-color:var(--accent);box-shadow:0 0 28px rgba(229,35,27,.28)}
+#sheet .foot{display:flex;gap:14px;align-items:center}
+#sheet .foot button{height:64px;padding:0 28px;border-radius:16px;border:3px solid #2a2f39;background:#12151c;color:#d7dbe3;font-size:22px;letter-spacing:.12em;font-weight:800;font-family:inherit}
+#credbox{position:absolute;inset:0;z-index:60;display:none;overflow:auto;background:rgba(3,4,6,.97);padding:40px 56px 48px;font-size:22px;line-height:1.45;color:#c5cad3;letter-spacing:.02em}
+#credbox.show{display:block}
+#credbox h2{color:#f4f1ea;font-size:40px;margin:0 0 12px;font-style:italic}
+#credbox h3{color:#f4f1ea;font-size:26px;margin:22px 0 4px}
+#credbox a{color:#ffd45e}
 </style></head><body>
 <div id="stage">
  <div id="hdr" class="abs">
@@ -100,51 +122,114 @@ html,body{margin:0;height:100%;background:#030406;overflow:hidden;overscroll-beh
   <div id="chips"><div class="chip" id="chEng">ENGINE OFF</div><div class="chip" id="chGps">GPS IDLE</div></div>
  </div>
 
- <div id="start" class="btn" data-st="off"><span id="startT">START</span><small id="startS">Engine start</small></div>
- <div id="drive" class="btn"><span id="driveT">DRIVE</span><small id="driveS">Revs follow your real speed (GPS)</small></div>
- <div id="demo" class="btn">▶ DEMO RUN <span style="font-weight:500;font-style:normal;letter-spacing:.04em;margin-left:12px;color:#8d95a3;text-transform:none;font-size:20px">no GPS needed</span></div>
- <div id="modes" class="abs">
-  <div class="btn" data-mode="rev">FREE REV</div><div class="btn sel" data-mode="auto">AUTO</div><div class="btn" data-mode="man">MANUAL</div>
+ <div id="col">
+  <div id="engBtn" class="btn"><span id="engName">Italian V12</span></div>
+  <div id="cams"><div class="btn" data-cam="mild">MILD</div><div class="btn sel" data-cam="big">BIG</div><div class="btn" data-cam="race">RACE</div></div>
+  <div id="start" class="btn" data-st="off"><span id="startT">START</span><small id="startS">Engine start</small></div>
+  <div id="drive" class="btn"><span id="driveT">DRIVE</span><small id="driveS">Revs follow your real speed (GPS)</small></div>
+  <div id="demo" class="btn">▶ DEMO RUN <span style="font-weight:500;font-style:normal;letter-spacing:.04em;margin-left:12px;color:#8d95a3;text-transform:none;font-size:20px">no GPS needed</span></div>
+  <div id="modes">
+   <div class="btn" data-mode="rev">FREE REV</div><div class="btn sel" data-mode="auto">AUTO</div><div class="btn" data-mode="man">MANUAL</div>
+  </div>
+  <div id="launch" class="btn">LAUNCH<small id="launchS">Hold to pin revs · release to go</small></div>
+  <div id="vol"><label>VOL</label><input id="volr" type="range" min="0" max="100" value="70"><div id="tunnel" class="btn">TUNNEL</div></div>
  </div>
- <div id="launch" class="btn">LAUNCH<small id="launchS">Hold to pin revs · release to go</small></div>
- <div id="vol" class="abs"><label>VOL</label><input id="volr" type="range" min="0" max="100" value="70"><div id="tunnel" class="btn">TUNNEL</div></div>
 
  <div id="leds" class="abs"></div>
  <div id="tach" class="abs"><canvas id="dial" width="1200" height="1200"></canvas><canvas id="needle" width="1200" height="1200"></canvas></div>
  <div id="rpmd" class="abs"><span id="rpmn">0</span><b>RPM</b></div>
- <div id="gear" class="abs">N</div>
+ <div id="gear" class="abs"><span id="gearn">N</span><b id="holdb"></b></div>
  <div id="mph" class="abs"><span id="mphn">0</span><small>MPH</small></div>
  <div id="pdn" class="btn pad">&minus;<small>DOWNSHIFT</small></div>
  <div id="pup" class="btn pad">+<small>UPSHIFT</small></div>
  <div id="msg" class="abs">TAP START</div>
 
  <div id="pedal" class="abs"><div class="ribs"></div><div class="fill" id="pfill"></div><div class="lbl">THROTTLE</div><div class="pct" id="ppct">0%</div><div class="hint" id="phint">HOLD &amp; SLIDE UP FOR MORE</div></div>
- <div id="splash"><h1>V12 <b>MODE</b></h1><p>TAP ANYWHERE TO ARM THE SOUND</p><small>Turn the volume up, then press START. DRIVE makes the engine follow your real speed using GPS. Set it up while parked.</small></div>
+ <div id="splash"><h1>V12 <b>MODE</b></h1><p>TAP ANYWHERE TO ARM THE SOUND</p><small>Turn the volume up, then press START. DRIVE makes the engine follow your real speed using GPS. Set it up while parked.<br>Engine recordings are CC0 and CC BY. Open the engine list for credits.</small></div>
+ <div id="sheet">
+  <h2>CHOOSE ENGINE</h2>
+  <div id="grid"></div>
+  <div class="foot"><button type="button" id="sheetClose">CLOSE</button><button type="button" id="credBtn">CREDITS</button></div>
+ </div>
+ <div id="credbox">
+  <h2>Recording credits</h2>
+  <p>Loops were cut from these recordings, loudness-matched, and crossfaded. Starter, overrun pops, the 429 timing-chain whine, and the turbo whistle are synthesized. No brand logos are used.</p>
+  <h3>Italian V12</h3>
+  <p>Ferrari F50 engine and exhaust, recorded by randomcarssounds. <a href="https://commons.wikimedia.org/wiki/File:Ferrari_F50_-_engine_and_exhaust_sound_(YouTube_lXnOouQrUtM).opus">Wikimedia Commons</a>. License <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. The recording tops out around 4,100 rpm, so the last part of the climb to 9,000 is extended in pitch.</p>
+  <h3>1969 Ford 429 Cammer V8</h3>
+  <p>Idle and low rpm: “Rough Idle-V-8HotRod” by Ears68, a hot-rod V8 with a rough idle. <a href="https://freesound.org/people/Ears68/sounds/213976/">Freesound 213976</a>. License <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>. The reachable file is the Freesound HQ preview. This is not a documented 1969 429 SOHC recording.</p>
+  <p>On-throttle midrange: Ford Mustang GT (S550) engine and exhaust, recorded by Cestni dirkač. <a href="https://commons.wikimedia.org/wiki/File:Ford_Mustang_GT_(S550)_-_engine_and_exhaust_sound_(YouTube_2ceiDjGgpI8).opus">Wikimedia Commons</a>. License <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. That car is a modern 5.0 V8. The overhead-cam chain whine is synthesized.</p>
+  <h3>Flat-Six Boxer</h3>
+  <p>Porsche 911 GT3 RS (991) engine and exhaust, recorded by Automotion Media. <a href="https://commons.wikimedia.org/wiki/File:Porsche_911_GT3_RS_(991)_-_engine_and_exhaust_sound_(YouTube_otznJ2rBoks).opus">Wikimedia Commons</a>. License <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.</p>
+  <h3>Turbo Inline-Six</h3>
+  <p>Toyota Supra (A80) engine and exhaust, recorded by Fabio Rojas Pichardo. <a href="https://commons.wikimedia.org/wiki/File:Toyota_Supra_(A80)_-_engine_and_exhaust_sound_(YouTube_YlRjnMnHRO4).opus">Wikimedia Commons</a>. License <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. The spool whistle and blow-off are synthesized. The recording sits near 2,100 rpm.</p>
+  <h3>V10 Supercar</h3>
+  <p>Lamborghini Huracán Performante engine and exhaust, recorded by Auto-chippen.nl. <a href="https://commons.wikimedia.org/wiki/File:Lamborghini_Huracan_Performante_with_modified_exhaust_-_engine_and_exhaust_sound_(YouTube_2kZ3XTsrgbA).opus">Wikimedia Commons</a>. License <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.</p>
+  <div class="foot" style="margin-top:22px"><button type="button" id="credClose" style="height:64px;padding:0 28px;border-radius:16px;border:3px solid #2a2f39;background:#12151c;color:#d7dbe3;font-size:22px;letter-spacing:.12em;font-weight:800;font-family:inherit">CLOSE</button></div>
+ </div>
 </div>
 
 <script>
-/* V12Core: procedural V12 engine model + synth. Pure JS, no WebAudio dependency.
+/* V12Core: engine model + sample player + synth layers (starter, pops, chain, turbo).
    Runs inside an AudioWorklet (live + OfflineAudioContext) and in Node for tuning. */
 function V12Core(sr, seed){
   'use strict';
   var TAU = 6.283185307179586, IDLE = 1000, LIMIT = 9000, LAUNCH_RPM = 5500, NP = 160, B = 64;
+  var NGEAR = 7, CYL = 12, FLY = 1, BANK = 'v12', CAM = null, CHAIN = false, TURBO = false, RASP = 0, IDLEBOOST = 1;
   var rs = (seed | 0) || 1234567;
   function rnd(){ rs = (Math.imul(rs, 1664525) + 1013904223) | 0; return (rs >>> 0) / 4294967296; }
   function rn(){ return rnd() * 2 - 1; }
   function clamp(x, a, b){ return x < a ? a : x > b ? b : x; }
-  var TOP = [42, 66, 92, 122, 155, 190, 215];            // mph at 9000 rpm, gears 1-7
+  var TOP = [42, 66, 92, 122, 155, 190, 215];
   var RATIO = []; for (var gi = 0; gi < 7; gi++) RATIO.push(9000 / TOP[gi]);
   var TQ = [[0,0.5],[1000,0.52],[2500,0.7],[4000,0.88],[5500,0.96],[7000,1.0],[8200,0.95],[9000,0.86],[10000,0.7]];
-  function torque(r){ for (var i = 1; i < TQ.length; i++) if (r <= TQ[i][0]) { var a = TQ[i-1], b = TQ[i]; return a[1] + (b[1]-a[1]) * (r-a[0]) / (b[0]-a[0]); } return 0.7; }
+  function torque(r){
+    var t = 0.7;
+    for (var i = 1; i < TQ.length; i++) if (r <= TQ[i][0]) { var a = TQ[i-1], b = TQ[i]; t = a[1] + (b[1]-a[1]) * (r-a[0]) / (b[0]-a[0]); break; }
+    if (CAM) { if (r < 2600) t *= CAM.lowEnd; else if (r > 4500) t *= CAM.top; }
+    return t;
+  }
+  function inHold(){ return m.holdT > 0 && (tNow - m.holdT) < 8; }
 
   var tNow = 0, queue = [];
   var m = { st:'off', stT:0, rpm:0, thr:0, pedal:0, mode:'auto', gear:1, v:0, drive:false, shift:null, lastShift:-9,
     cutT:0, cutLock:0, rpmDip:0, popE:0, launchHold:false, launchAuto:0, launchSlip:0, fire:0, starter:0, crankRpm:0,
-    catchT:-1, igniteAt:1.3, aSm:0, thrSim:0, shiftHeat:0, popRate:0, load:0, comp:0, popAmp:0.6, sputT:0, sputV:1, bog:0 };
+    catchT:-1, igniteAt:1.3, aSm:0, thrSim:0, shiftHeat:0, popRate:0, load:0, comp:0, popAmp:0.6, sputT:0, sputV:1, bog:0,
+    holdT:-99, blipT:0, rpmRate:0, prevRpm:0, huntPh:0, huntR:0, engId:'v12', pending:null, spool:0, prevThr:0, bov:0,
+    lopPh:0, lopG:1, lopTarget:1, brapPh:0 };
   var gps = { t:-99, mph:0, pt:-99, pmph:0, acc:0, n:0 };
+  var banks = {};
+  function applyEngine(s){
+    if (!s) return;
+    IDLE = s.idle; LIMIT = s.redline; LAUNCH_RPM = s.launch; NGEAR = s.gears; CYL = s.cyl;
+    FLY = s.fly == null ? 1 : s.fly; BANK = s.bank || 'v12'; CAM = s.cam || null; CHAIN = !!s.chain; TURBO = !!s.turbo;
+    RASP = s.rasp || 0; IDLEBOOST = s.idleBoost || 1; TOP = s.top; TQ = s.tq; m.engId = s.id;
+    RATIO = []; for (var i = 0; i < NGEAR; i++) RATIO.push(LIMIT / TOP[i]);
+    if (m.gear > NGEAR) m.gear = NGEAR;
+  }
+  function crankNow(){
+    m.crankRpm = 0; m.st = 'crank'; m.stT = 0; m.igniteAt = 1.15 + 0.22 * rnd();
+    m.thr = 0; m.popE = 0; m.shift = null; m.cutT = 0; m.launchHold = false; m.launchAuto = 0; m.catchT = -1; burst = 1;
+    if (m.drive) m.gear = chooseGear(m.v);
+    else if (m.mode === 'rev') { m.gear = 0; m.v = 0; }
+    else if (m.gear < 1) m.gear = 1;
+  }
+  function loadSamples(pack){
+    banks = {};
+    var src = (pack && pack.banks) || {};
+    for (var id in src) {
+      var arr = [];
+      for (var i = 0; i < src[id].length; i++) {
+        var L = src[id][i]; if (!L.pcm || !L.pcm.length) continue;
+        arr.push({ rpm: L.rpm, load: L.load || 'on', pcm: L.pcm, len: L.pcm.length, gain: L.gain || 1, pos: Math.floor(rnd() * L.pcm.length) });
+      }
+      arr.sort(function(a, b){ return a.rpm - b.rpm; });
+      banks[id] = arr;
+    }
+  }
 
   /* ---------------- engine / vehicle model ---------------- */
-  function chooseGear(v){ var g = 1; while (g < 7 && v * RATIO[g-1] > 3300) g++; return g; }
+  function chooseGear(v){ var g = 1; while (g < NGEAR && v * RATIO[g - 1] > LIMIT * 0.37) g++; return g; }
   function beginShift(g, kind){
     var thrB = m.thr;
     m.shift = { t:0, dur: kind === 'up' ? 0.21 : 0.25, kind:kind };
@@ -154,12 +239,19 @@ function V12Core(sr, seed){
   }
   function autoGear(thr){
     if (m.shift || tNow - m.lastShift < 0.55) return;
-    var g = m.gear, v = m.v, rpmL = v * RATIO[g-1];
-    var up = 2700 + 5900 * Math.pow(thr, 1.4);
-    if (g < 7 && thr > 0.06 && rpmL > up && !(m.launchHold)) { beginShift(g + 1, 'up'); return; }
+    var g = m.gear, v = m.v, rpmL = v * RATIO[g - 1];
+    var lug = Math.max(IDLE * 1.45, LIMIT * 0.18);
+    if (inHold()) {
+      var tHit = m.rpmRate > 120 ? (LIMIT - m.rpm) / m.rpmRate : 99;
+      if (g < NGEAR && m.rpm > LIMIT * 0.82 && tHit < 1.05) beginShift(g + 1, 'up');
+      else if (g > 1 && rpmL < lug && v * RATIO[g - 2] < LIMIT * 0.97) beginShift(g - 1, 'down');
+      return;
+    }
+    var up = LIMIT * (0.30 + 0.655 * Math.pow(thr, 1.4));
+    if (g < NGEAR && thr > 0.06 && rpmL > up && !(m.launchHold)) { beginShift(g + 1, 'up'); return; }
     if (g > 1) {
-      var lowR = v * RATIO[g-2], dn = 1500 + 2700 * Math.pow(thr, 1.2);
-      if (rpmL < dn && lowR < 8300) beginShift(g - 1, 'down');
+      var lowR = v * RATIO[g - 2], dn = LIMIT * (0.167 + 0.30 * Math.pow(Math.max(thr, 0), 1.2));
+      if (rpmL < dn && lowR < LIMIT * 0.92) beginShift(g - 1, 'down');
     }
   }
   function driveStep(dt){
@@ -209,14 +301,16 @@ function V12Core(sr, seed){
     function freeDyn(tgt){
       if (m.cutT > 0) rpm -= ((rpm - IDLE) * 0.9 + 800) * dt;
       else if (rpm < tgt) {
-        var d = (tgt - rpm) * (1 - Math.exp(-dt * 9)), mx = (7500 + 3500 * thrE) * dt;
+        var camSpd = 1;
+        if (CAM) { if (rpm < 2400) camSpd *= Math.max(0.4, CAM.lowEnd); else if (rpm > 4300) camSpd *= CAM.top; }
+        var d = (tgt - rpm) * (1 - Math.exp(-dt * 9)), mx = (7500 + 3500 * thrE) * dt * FLY * camSpd;
         rpm += Math.min(d, mx);
-      } else rpm = Math.max(tgt, rpm - ((rpm - tgt) * 0.9 + 700) * dt);
+      } else rpm = Math.max(tgt, rpm - ((rpm - tgt) * 0.9 + 700) * dt * (0.55 + 0.45 * FLY));
     }
 
     if (freeRev) {
-      var tgt = IDLE + (9400 - IDLE) * Math.pow(thrE, 1.1);
-      if (m.launchHold) tgt = 9400;
+      var tgt = IDLE + (LIMIT + 400 - IDLE) * Math.pow(thrE, 1.1);
+      if (m.launchHold) tgt = LIMIT + 400;
       if (catching) tgt = Math.max(tgt, m.catchT < 0.55 ? 1950 : IDLE);
       freeDyn(tgt);
       if (rev) { m.gear = 0; m.v = 0; }
@@ -224,7 +318,7 @@ function V12Core(sr, seed){
     } else {
       var g = m.gear < 1 ? 1 : m.gear, ratio = RATIO[g-1];
       if (sh) {
-        var to = Math.max(m.v * ratio, IDLE) + (sh.kind === 'down' ? 250 : 0);
+        var to = Math.max(m.v * ratio, IDLE) + (sh.kind === 'down' ? 250 + (m.blipT > 0 ? 480 * (1 - Math.min(1, sh.t / sh.dur)) : 0) : 0);
         var tau = sh.kind === 'up' ? 0.055 : 0.04;
         rpm += (to - rpm) * (1 - Math.exp(-dt / tau));
         if (!m.drive) m.v = Math.max(0, m.v - 0.8 * dt);
@@ -234,7 +328,7 @@ function V12Core(sr, seed){
         var rpmW = m.v * ratio;
         var slipR = IDLE + thrE * (g === 1 ? 3800 : 2200);
         if (m.launchSlip > slipR) slipR = m.launchSlip;
-        if (m.launchHold) slipR = 9400;
+        if (m.launchHold) slipR = LAUNCH_RPM;
         var inSlip = rpmW < slipR;
         if (inSlip) { freeDyn(slipR); if (rpm > limit + 40) rpm = limit + 40; }
         else { m.launchSlip = 0; locked = true; rpmLock = rpmW; rpm += (rpmW - rpm) * (1 - Math.exp(-dt * 30)); }
@@ -254,8 +348,16 @@ function V12Core(sr, seed){
     m.rpmDip += (dipT - m.rpmDip) * (1 - Math.exp(-dt * 60));
     if (locked) rpm = Math.min(rpm, rpmLock) ; // keep lock; dip applied to output below
     m.rpm = rpm;
-    m.rpmOut = clamp(rpm - m.rpmDip, 0, 9600);
+    var inst = dt > 0 ? (rpm - m.prevRpm) / dt : 0;
+    m.rpmRate += (inst - m.rpmRate) * 0.25; m.prevRpm = rpm;
+    m.rpmOut = clamp(rpm - m.rpmDip, 0, LIMIT + 700);
     if (m.bog > 0) { m.rpmOut = Math.max(0, m.rpmOut - m.bog * 900); m.bog = Math.max(0, m.bog - dt * 5); }
+    if (CAM && m.st === 'run' && m.thr < 0.22 && m.rpmOut < IDLE * 1.9 && !m.launchHold) {
+      m.huntPh += dt * 1.7;
+      m.huntR += ((rn() * CAM.hunt * 0.35) - m.huntR) * Math.min(1, dt * 3);
+      m.rpmOut = Math.max(400, m.rpmOut + Math.sin(m.huntPh) * CAM.hunt + m.huntR);
+    }
+    if (m.blipT > 0) m.blipT -= dt;
     if (!m.shift && !freeRev && (m.mode === 'auto' || m.drive)) autoGear(thrE);
 
     // fire (with start sputter), load
@@ -268,7 +370,7 @@ function V12Core(sr, seed){
     m.comp = catching ? clamp(1 - m.fire * 1.2, 0, 1) * (m.catchT < 0.7 ? 1 : 0) : 0;
     m.load = clamp(thrE, 0, 1);
     // pops
-    var rpmN = clamp(m.rpmOut / 9000, 0, 1);
+    var rpmN = clamp(m.rpmOut / LIMIT, 0, 1);
     if (thrE > 0.2) m.popE += (clamp(thrE * Math.pow(rpmN, 0.7) * 1.15, 0, 1) - m.popE) * Math.min(1, dt * 3);
     else if (!m.shift) m.popE = Math.max(0, m.popE - dt * 0.85);
     var pr = 0;
@@ -277,7 +379,9 @@ function V12Core(sr, seed){
     if (m.launchHold) pr += 18;
     if (sh && sh.kind === 'up' && sh.t < 0.2) pr += 18 * m.shiftHeat;
     if (sh && sh.kind === 'down') pr += 10 * m.popE;
-    m.popRate = pr; m.popAmp = clamp(0.3 + 0.7 * m.popE + (m.cutT > 0 ? 0.3 : 0), 0, 1);
+    if (CAM) pr *= CAM.pop;
+    if (m.blipT > 0) pr += 14;
+    m.popRate = pr; m.popAmp = clamp(0.3 + 0.7 * m.popE + (m.cutT > 0 ? 0.3 : 0) + (m.blipT > 0 ? 0.35 : 0), 0, 1);
   }
   function step(dt){
     tNow += dt; m.stT += dt;
@@ -295,7 +399,10 @@ function V12Core(sr, seed){
       m.fire += (0 - m.fire) * (1 - Math.exp(-dt / 0.08));
       m.rpm -= (m.rpm * 2.4 + 120) * dt; m.rpmOut = m.rpm; m.load = 0; m.starter = 0; m.comp = clamp(1 - m.fire, 0, 1);
       m.popRate = m.stT < 0.3 ? 12 : 0; m.popAmp = 0.6;
-      if (m.rpm < 40) { m.rpm = m.rpmOut = 0; m.st = 'off'; m.comp = 0; }
+      if (m.rpm < 40) {
+        m.rpm = m.rpmOut = 0; m.st = 'off'; m.comp = 0;
+        if (m.pending) { var p = m.pending; m.pending = null; applyEngine(p); crankNow(); }
+      }
       return;
     }
     stepRun(dt);
@@ -321,13 +428,34 @@ function V12Core(sr, seed){
         else if (m.gear === 0) { m.gear = 1; m.v = 0; }
         break;
       case 'shift':
-        if (m.st !== 'run' || m.drive) break;
+        if (m.st !== 'run') break;
         if (m.shift || tNow - m.lastShift < 0.12) break;
+        if (m.drive) {
+          var gd = m.gear < 1 ? 1 : m.gear;
+          if (c.d > 0 && gd < NGEAR) {
+            var nextRpm = m.v * RATIO[gd];
+            if (nextRpm > Math.max(IDLE * 1.15, 900)) { beginShift(gd + 1, 'up'); m.holdT = tNow; }
+          } else if (c.d < 0 && gd > 1) {
+            var prevRpm = m.v * RATIO[gd - 2];
+            if (prevRpm < LIMIT * 0.98) { beginShift(gd - 1, 'down'); m.holdT = tNow; m.blipT = 0.36; m.popE = 1; }
+          }
+          break;
+        }
         if (m.mode === 'rev') { if (c.d > 0) { m.mode = 'man'; m.gear = 1; m.v = 0; } break; }
         if (m.mode === 'auto') m.mode = 'man';
         var g = m.gear;
-        if (c.d > 0 && g < 7) beginShift(g + 1, 'up');
-        else if (c.d < 0 && g > 1 && m.v * RATIO[g-2] < 8800) beginShift(g - 1, 'down');
+        if (c.d > 0 && g < NGEAR) beginShift(g + 1, 'up');
+        else if (c.d < 0 && g > 1 && m.v * RATIO[g - 2] < LIMIT * 0.98) beginShift(g - 1, 'down');
+        break;
+      case 'engine':
+        if (!c.spec) break;
+        if (m.engId === c.spec.id && !c.force) { applyEngine(c.spec); break; }
+        if (m.st === 'run' || m.st === 'crank') { m.pending = c.spec; m.st = 'stop'; m.stT = 0; m.shift = null; m.launchHold = false; m.launchAuto = 0; m.catchT = -1; }
+        else applyEngine(c.spec);
+        break;
+      case 'cam':
+        if (!c.cam) break;
+        CAM = c.cam; IDLE = c.cam.idle;
         break;
       case 'launch':
         if (m.st !== 'run' || m.drive) break;
@@ -362,7 +490,8 @@ function V12Core(sr, seed){
     var g = m.gear;
     if (m.drive && m.v < 0.7 && m.thr < 0.05) g = 0;
     return { t:tNow, st:m.st, rpm:m.rpmOut || 0, thr:m.thr, gear:g, v:m.v, drive:m.drive, mode:m.mode, cut:m.cutT > 0, shift:!!m.shift,
-      launch:m.launchHold, launchGo:m.launchAuto > 0, gpsAge:gps.n ? tNow - gps.t : -1, gpsN:gps.n, popE:m.popE, a:m.aSm, thrSim:m.thrSim };
+      launch:m.launchHold, launchGo:m.launchAuto > 0, gpsAge:gps.n ? tNow - gps.t : -1, gpsN:gps.n, popE:m.popE, a:m.aSm, thrSim:m.thrSim,
+      hold:inHold(), gears:NGEAR, redline:LIMIT, idle:IDLE, eng:m.engId };
   }
 
   /* ---------------- synth ---------------- */
@@ -400,6 +529,31 @@ function V12Core(sr, seed){
     svfSet(v.s, 650 + 1900 * rnd(), 1.2); v.s.i1 = v.s.i2 = 0;
   }
   var gI = 0, gR = 0, gS = 0, gC = 0, gW = 0, lastG = { rpm:0 };
+  var prevSmp = 0, lpSmp = 0, chainPh = 0;
+  function pairOf(list, playRpm){
+    if (!list || !list.length) return null;
+    var i = 0;
+    while (i < list.length - 1 && list[i + 1].rpm <= playRpm) i++;
+    var A = list[i], B = list[Math.min(list.length - 1, i + 1)];
+    var u = (A === B) ? 0 : clamp((playRpm - A.rpm) / (B.rpm - A.rpm), 0, 1);
+    return { A: A, B: B, u: u };
+  }
+  function take(loop, playRpm){
+    var rate = clamp(playRpm / loop.rpm, 0.78, 1.28);
+    var pos = loop.pos, i0 = pos | 0, frac = pos - i0, i1 = i0 + 1;
+    if (i0 >= loop.len) i0 = 0;
+    if (i1 >= loop.len) i1 = 0;
+    var s = loop.pcm[i0] * (1 - frac) + loop.pcm[i1] * frac;
+    pos += rate; if (pos >= loop.len) pos -= loop.len; if (pos < 0) pos = 0;
+    loop.pos = pos;
+    return s * loop.gain;
+  }
+  function mixPair(p, playRpm){
+    if (!p) return 0;
+    var a = take(p.A, playRpm), b = p.A === p.B ? 0 : take(p.B, playRpm);
+    var u = p.u * 1.5707963;
+    return a * Math.cos(u) + b * Math.sin(u);
+  }
 
   function updateGains(rpm, load, fire, f0a, f0b){
     var rf = clamp(rpm / 9000, 0, 1), f0 = rpm / 120;
@@ -424,7 +578,26 @@ function V12Core(sr, seed){
       while (queue.length && queue[0].t <= tNow) cmd(queue.shift().m);
       var f0prev = lastF0;
       step(b / sr);
-      var rpm = m.rpmOut || 0, load = m.load, fire = m.fire, rf = clamp(rpm / 9000, 0, 1);
+      var rpm = m.rpmOut || 0, load = m.load, fire = m.fire, rf = clamp(rpm / Math.max(LIMIT, 1), 0, 1);
+      var loops = banks[BANK], hasSamp = !!(loops && loops.length && fire > 0.04 && m.st === 'run');
+      var onL = [], offL = [];
+      if (loops) for (var li = 0; li < loops.length; li++) (loops[li].load === 'off' ? offL : onL).push(loops[li]);
+      if (!onL.length) onL = offL;
+      var play = Math.max(80, rpm);
+      var pon = hasSamp ? pairOf(onL, play) : null;
+      var poff = hasSamp && offL.length ? pairOf(offL, play) : null;
+      var cover = hasSamp ? onL[onL.length - 1].rpm * 1.28 : LIMIT;
+      var synthMix = hasSamp ? clamp((play - cover) / Math.max(500, LIMIT - cover), 0, 1) : 1;
+      var thrNow = m.thr;
+      var gOnE = Math.sin(clamp(thrNow, 0, 1) * 1.5707963), gOffE = Math.cos(clamp(thrNow, 0, 1) * 1.5707963);
+      var nearIdle = play < IDLE * 1.8 && thrNow < 0.34;
+      var overrun = thrNow < 0.12 && play > IDLE * 2.3;
+      if (TURBO) {
+        var spT = thrNow * (0.28 + 0.72 * rf), spTau = spT > m.spool ? 0.4 : 0.15;
+        m.spool += (spT - m.spool) * (1 - Math.exp(-(b / sr) / spTau));
+        if (m.prevThr - thrNow > 0.25 && m.spool > 0.28) m.bov = 1;
+        m.prevThr = thrNow;
+      }
       jitV = jitV * 0.995 + 0.004 * rn(); jit = jitV;
       var f0b = rpm / 120 * (1 + jit * 0.5 * (1 - rf * 0.7));
       if (!started) { f0prev = f0b; started = true; }
@@ -433,8 +606,9 @@ function V12Core(sr, seed){
       // pops
       if (m.popRate > 0 && rnd() < m.popRate * b / sr) spawnPop(m.popAmp, m.st === 'run' && m.cutT <= 0 && m.shift && m.shift.kind === 'up');
       if (burst) { burst = 0; spawnPop(1, true); }
+      var skipHarm = hasSamp && synthMix < 0.03 && m.starter < 0.01 && m.comp < 0.01;
       var hasT = active || ca[12] > 1e-5 || ca[24] > 1e-5;
-      if (hasT) {
+      if (hasT && !skipHarm) {
         updateGains(rpm, load, fire, f0a, f0b);
         for (var q = 1; q <= NP; q++) da[q] = (tg[q] - ca[q]) / b;
         svfSet(sIL, 250 + rpm * 0.28, 1.4); svfSet(sIR, 250 + rpm * 0.28 * 1.03, 1.3);
@@ -445,7 +619,7 @@ function V12Core(sr, seed){
       var gR1 = 0.05 * (0.25 + load) * fire * (0.5 + rf);
       var gW1 = 0.004 * rf * rf * fire;
       var gS1 = 0.05 * m.starter, gC1 = 0.55 * m.comp;
-      var nAct = Math.min(NP, Math.floor(7500 / Math.max(f0b, 1)));
+      var nAct = skipHarm ? 0 : Math.min(NP, Math.floor(7500 / Math.max(f0b, 1)));
       var sf = 150 + m.crankRpm * 1.25;
       for (var i = 0; i < b; i++) {
         var l = 0, r = 0, wn = rn(), wn2 = rn();
@@ -459,12 +633,49 @@ function V12Core(sr, seed){
             if (k === 12) c12 = cn;
             var t = sn * c1 + cn * s1; cn = cn * c1 - sn * s1; sn = t;
           }
+          if (hasSamp) acc *= synthMix;
           var e12 = 0.5 + 0.5 * c12, e3 = e12 * e12 * e12;
           gI += (gI1 - gI) * 0.01; gR += (gR1 - gR) * 0.01; gW += (gW1 - gW) * 0.01; gS += (gS1 - gS) * 0.01; gC += (gC1 - gC) * 0.01;
           var intakeAm = 0.8 + 0.4 * e3;
-          l = acc + svfBP(sIL, wn) * gI * intakeAm + svfBP(sRL, wn2) * gR * e3 * 2.2;
-          r = acc + svfBP(sIR, wn2) * gI * intakeAm + svfBP(sRR, wn) * gR * e3 * 2.2;
-          if (gW > 1e-6) { whPh += rpm / 60 * 11 / sr; whPh -= Math.floor(whPh); var wh = Math.sin(TAU * whPh) * gW; l += wh; r += wh; }
+          var body = acc;
+          if (hasSamp) {
+            var sOn = mixPair(pon, play), sOff = poff ? mixPair(poff, play) : sOn;
+            var sm = poff ? (sOn * gOnE + sOff * gOffE) : sOn;
+            if (CAM && nearIdle) {
+              m.lopPh += Math.max(6, play / 60 * CYL / 2) / sr;
+              if (m.lopPh >= 1) {
+                m.lopPh -= Math.floor(m.lopPh);
+                var drop = 0.05 + 0.22 * CAM.lope;
+                m.lopTarget = rnd() < drop ? Math.max(0.34, 0.62 - 0.12 * CAM.lope) : (0.88 + 0.12 * rnd());
+              }
+              m.lopG += (m.lopTarget - m.lopG) * 0.045;
+              m.brapPh += 2.15 / sr;
+              sm *= m.lopG * (1 - Math.min(0.55, 0.27 * CAM.lope) * (0.5 + 0.5 * Math.sin(TAU * m.brapPh)));
+            }
+            sm *= (nearIdle ? IDLEBOOST : 1) * (m.blipT > 0 ? 1.55 : 1) * (0.78 + 0.22 * fire);
+            var hp = sm - prevSmp; prevSmp = sm;
+            if (RASP) sm = Math.tanh(sm * (1.1 + 0.9 * RASP)) + hp * 0.28 * RASP;
+            lpSmp += (sm - lpSmp) * (nearIdle ? 0.09 : 0.025);
+            if (nearIdle) sm += lpSmp * 0.7;
+            if (overrun) sm = lpSmp * 0.72 + hp * 0.15;
+            body += sm;
+          }
+          l = body + svfBP(sIL, wn) * gI * intakeAm * (hasSamp ? 0.35 : 1) + svfBP(sRL, wn2) * gR * e3 * (hasSamp ? 0.45 : 2.2);
+          r = body + svfBP(sIR, wn2) * gI * intakeAm * (hasSamp ? 0.35 : 1) + svfBP(sRR, wn) * gR * e3 * (hasSamp ? 0.45 : 2.2);
+          if (!CHAIN && !TURBO && gW > 1e-6) { whPh += rpm / 60 * 11 / sr; whPh -= Math.floor(whPh); var wh = Math.sin(TAU * whPh) * gW; l += wh; r += wh; }
+          if (CHAIN && fire > 0.05) {
+            chainPh += (rpm / 60) * 18 / sr; chainPh -= Math.floor(chainPh);
+            var decel = (thrNow < 0.18 || m.rpmRate < -180) ? 1 : 0.2;
+            var cg = 0.055 * decel * (0.7 + 0.3 * Math.min(1, 1500 / Math.max(rpm, 280))) * fire;
+            var cw = Math.sin(TAU * chainPh) * 0.7 + Math.sin(TAU * chainPh * 2.04 + 0.6) * 0.3;
+            l += cw * cg; r += cw * cg * 0.94;
+          }
+          if (TURBO && fire > 0.05) {
+            whPh += (680 + m.spool * 4600) / sr; whPh -= Math.floor(whPh);
+            var whistle = Math.sin(TAU * whPh) * m.spool * m.spool * 0.05 * fire;
+            l += whistle; r += whistle;
+            if (m.bov > 0.02) { var bn = rn() * m.bov * 0.11; l += bn; r += bn * 0.92; m.bov *= 0.9993; }
+          }
           if (gS > 1e-5) {
             sPh += sf / sr; sPh -= Math.floor(sPh);
             var st1 = Math.sin(TAU * sPh) + 0.55 * Math.sin(TAU * 2 * sPh + 1) + 0.3 * Math.sin(TAU * 3 * sPh + 2);
@@ -488,7 +699,7 @@ function V12Core(sr, seed){
       pos += b;
     }
   }
-  return { cmd:cmd, process:process, state:state, schedule:schedule, _m:m, _consts:{ TOP:TOP, RATIO:RATIO, IDLE:IDLE, LIMIT:LIMIT } };
+  return { cmd:cmd, process:process, state:state, schedule:schedule, loadSamples:loadSamples, _m:m, _consts:{ get RATIO(){ return RATIO; }, get IDLE(){ return IDLE; }, get LIMIT(){ return LIMIT; } } };
 }
 if (typeof module !== 'undefined') module.exports = V12Core;
 
@@ -497,7 +708,7 @@ if (typeof module !== 'undefined') module.exports = V12Core;
 /* ===== V12 MODE app: audio graph, UI, GPS drive ===== */
 var WORKLET_SRC = 'var V12Core=' + V12Core.toString() + ';\n' +
  'class V12Proc extends AudioWorkletProcessor{constructor(o){super();var po=o.processorOptions||{};this.core=V12Core(sampleRate,po.seed||1);' +
- 'if(po.timeline)this.core.schedule(po.timeline);this.n=0;var self=this;this.port.onmessage=function(e){self.core.cmd(e.data)};}' +
+ 'if(po.timeline)this.core.schedule(po.timeline);this.n=0;var self=this;this.port.onmessage=function(e){var d=e.data;if(d&&d.t==="samples"){self.core.loadSamples(d);self.port.postMessage({ready:1});}else self.core.cmd(d);};}' +
  'process(i,o){var out=o[0];this.core.process(out[0],out[1]||out[0],out[0].length);this.n+=out[0].length;' +
  'if(this.n>=1411){this.n=0;this.port.postMessage(this.core.state());}return true;}}' +
  'registerProcessor("v12-core",V12Proc);';
@@ -534,14 +745,25 @@ async function buildGraph(ctx, o){
         await ctx.audioWorklet.addModule(urls[i]);
         node = new AudioWorkletNode(ctx, 'v12-core', { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2],
           processorOptions: { seed: o.seed || 1, timeline: o.timeline || null } });
-        node.port.onmessage = function(e){ if (g.onstate) g.onstate(e.data); };
+        node.port.onmessage = function(e){
+          if (e.data && e.data.ready) { if (g._ready) g._ready(); return; }
+          if (g.onstate && e.data && e.data.st) g.onstate(e.data);
+        };
         g.send = function(m){ node.port.postMessage(m); };
+        if (o.samples) {
+          await new Promise(function(resolve){
+            var done = false;
+            g._ready = function(){ if (!done) { done = true; resolve(); } };
+            node.port.postMessage(o.samples);
+            setTimeout(function(){ if (!done) { done = true; resolve(); } }, 1500);
+          });
+        }
       } catch (e) { node = null; }
     }
   }
   if (!node) { // fallback: ScriptProcessor running the very same core
     g.mode = 'scriptprocessor';
-    var core = V12Core(ctx.sampleRate, o.seed || 1); if (o.timeline) core.schedule(o.timeline);
+    var core = V12Core(ctx.sampleRate, o.seed || 1); if (o.samples) core.loadSamples(o.samples); if (o.timeline) core.schedule(o.timeline);
     var sp = ctx.createScriptProcessor(1024, 0, 2), cnt = 0;
     sp.onaudioprocess = function(e){
       core.process(e.outputBuffer.getChannelData(0), e.outputBuffer.getChannelData(1), 1024);
@@ -555,11 +777,63 @@ async function buildGraph(ctx, o){
   return g;
 }
 
+var CAMS = {
+  mild: { id: 'mild', idle: 780, hunt: 45, lope: 0.28, pop: 0.55, lowEnd: 1.12, top: 0.84 },
+  big: { id: 'big', idle: 880, hunt: 130, lope: 1, pop: 1, lowEnd: 0.72, top: 1.08 },
+  race: { id: 'race', idle: 1100, hunt: 150, lope: 1.4, pop: 1.4, lowEnd: 0.5, top: 1.28 }
+};
+var V12_TQ = [[0,0.5],[1000,0.52],[2500,0.7],[4000,0.88],[5500,0.96],[7000,1],[8200,0.95],[9000,0.86],[10000,0.7]];
+var ENGINES = [
+  { id:'v12', name:'Italian V12', bank:'v12', cyl:12, idle:1000, redline:9000, launch:5500, gears:7, top:[42,66,92,122,155,190,215], fly:1, tq:V12_TQ, color:'#e5231b', rasp:0.15, idleBoost:1 },
+  { id:'cammer429', name:'1969 Ford 429 Cammer V8', bank:'v8', cyl:8, idle:880, redline:7000, launch:4300, gears:4, top:[46,78,114,158], fly:0.4, tq:[[0,0.32],[700,0.4],[1400,0.55],[2500,0.82],[3600,1],[5000,1.08],[6200,0.96],[7000,0.8],[8000,0.55]], color:'#e6a23c', chain:true, cammable:true, rasp:1, idleBoost:1.85 },
+  { id:'flat6', name:'Flat-Six Boxer', bank:'flat6', cyl:6, idle:900, redline:9000, launch:5600, gears:7, top:[40,62,88,116,146,176,206], fly:0.88, tq:V12_TQ, color:'#4aa3ff', rasp:0.35, idleBoost:1 },
+  { id:'i6t', name:'Turbo Inline-Six', bank:'i6', cyl:6, idle:800, redline:7500, launch:4200, gears:6, top:[36,60,88,118,152,190], fly:0.7, tq:[[0,0.4],[800,0.48],[1800,0.62],[3000,0.9],[4500,1.12],[6000,1.05],[7500,0.9],[8500,0.7]], color:'#3dce8a', turbo:true, rasp:0.2, idleBoost:1 },
+  { id:'v10', name:'V10 Supercar', bank:'v10', cyl:10, idle:1200, redline:8700, launch:5400, gears:7, top:[38,60,84,112,142,172,204], fly:0.92, tq:V12_TQ, color:'#c86bff', rasp:0.25, idleBoost:1 }
+];
+function engineById(id){ for (var i = 0; i < ENGINES.length; i++) if (ENGINES[i].id === id) return ENGINES[i]; return null; }
+function makeSpec(id, camId){
+  var e = engineById(id) || ENGINES[0], cam = e.cammable ? (CAMS[camId] || CAMS.big) : null, spec = {}, k;
+  for (k in e) spec[k] = e[k];
+  if (cam) { spec.cam = cam; spec.idle = cam.idle; }
+  return spec;
+}
+var sampleFiles = null;
+function fetchPack(){
+  if (sampleFiles) return sampleFiles;
+  sampleFiles = fetch('snd/manifest.json').then(function(r){ if (!r.ok) throw new Error('manifest'); return r.json(); }).then(function(man){
+    var jobs = [];
+    Object.keys(man.banks || {}).forEach(function(id){
+      man.banks[id].forEach(function(L){
+        jobs.push(fetch('snd/' + L.file).then(function(r){ if (!r.ok) throw new Error(L.file); return r.arrayBuffer(); }).then(function(ab){ L.ab = ab; }));
+      });
+    });
+    return Promise.all(jobs).then(function(){ return man; });
+  }).catch(function(err){ console.warn('sample load', err); return { banks: {} }; });
+  return sampleFiles;
+}
+async function decodePack(ctx){
+  var man = await fetchPack(), banks = {}, ids = Object.keys(man.banks || {});
+  for (var a = 0; a < ids.length; a++) {
+    var id = ids[a]; banks[id] = [];
+    var list = man.banks[id];
+    for (var i = 0; i < list.length; i++) {
+      var L = list[i]; if (!L.ab) continue;
+      try {
+        var audio = await ctx.decodeAudioData(L.ab.slice(0));
+        banks[id].push({ rpm: L.rpm, load: L.load, gain: L.gain || 1, pcm: audio.getChannelData(0).slice() });
+      } catch (err) { console.warn('decode', L.file, err); }
+    }
+  }
+  return { t: 'samples', banks: banks };
+}
+fetchPack();
+
 /* offline render for tests: spec = {dur, sr, seed, events:[{t,m}], vol, tunnel} -> base64 int16 stereo */
 async function renderOffline(spec){
   var sr = spec.sr || 48000, OC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
   var ctx = new OC(2, Math.ceil(sr * spec.dur), sr);
-  var g = await buildGraph(ctx, { timeline: spec.events, seed: spec.seed || 7, vol: spec.vol, tunnel: spec.tunnel });
+  var samples = spec.samples || await decodePack(ctx);
+  var g = await buildGraph(ctx, { timeline: spec.events, seed: spec.seed || 7, vol: spec.vol, tunnel: spec.tunnel, samples: samples });
   var buf = await ctx.startRendering();
   var L = buf.getChannelData(0), R = buf.getChannelData(1), n = L.length, out = new Int16Array(n * 2), pk = 0;
   for (var i = 0; i < n; i++) {
@@ -578,10 +852,15 @@ async function renderOffline(spec){
   function fit(){ var s = Math.min(window.innerWidth / 1600, window.innerHeight / 1000); stage.style.setProperty('--s', s); }
   window.addEventListener('resize', fit); fit();
 
-  var ctx = null, G = null, S = { st:'off', rpm:0, thr:0, gear:0, v:0, drive:false, mode:'rev', cut:false, shift:false, launch:false, launchGo:false, gpsAge:-1, gpsN:0, thrSim:0 };
-  var vol = 0.7, tunnel = false, wake = null;
-  try { var sv = JSON.parse(localStorage.getItem('v12mode') || '{}'); if (sv.vol != null) vol = sv.vol; tunnel = !!sv.tunnel; var savedMode = sv.mode; } catch (e) {}
-  function save(){ try { localStorage.setItem('v12mode', JSON.stringify({ vol: vol, tunnel: tunnel, mode: S.mode })); } catch (e) {} }
+  var ctx = null, G = null, S = { st:'off', rpm:0, thr:0, gear:0, v:0, drive:false, mode:'rev', cut:false, shift:false, launch:false, launchGo:false, gpsAge:-1, gpsN:0, thrSim:0, hold:false, gears:7, redline:9000 };
+  var vol = 0.7, tunnel = false, wake = null, engineId = 'v12', camId = 'big', savedMode = null;
+  try {
+    var sv = JSON.parse(localStorage.getItem('v12mode') || '{}');
+    if (sv.vol != null) vol = sv.vol; tunnel = !!sv.tunnel; savedMode = sv.mode;
+    if (sv.engine && engineById(sv.engine)) engineId = sv.engine;
+    if (sv.cam && CAMS[sv.cam]) camId = sv.cam;
+  } catch (e) {}
+  function save(){ try { localStorage.setItem('v12mode', JSON.stringify({ vol: vol, tunnel: tunnel, mode: S.mode, engine: engineId, cam: camId })); } catch (e) {} }
 
   function say(t, cls){ var m = $('msg'); m.textContent = t; m.className = 'abs' + (cls ? ' ' + cls : ''); }
   var msgHold = 0;
@@ -594,8 +873,10 @@ async function renderOffline(spec){
     try {
       ctx = new AC({ latencyHint: 'interactive' });
       try { await ctx.resume(); } catch (e) {}
-      G = await buildGraph(ctx, { vol: vol, tunnel: tunnel, seed: (Date.now() & 0xffff) | 1 });
+      var samples = await decodePack(ctx);
+      G = await buildGraph(ctx, { vol: vol, tunnel: tunnel, seed: (Date.now() & 0xffff) | 1, samples: samples });
       G.onstate = function(s){ S = s; };
+      G.send({ t: 'engine', spec: makeSpec(engineId, camId) });
       G.send({ t: 'mode', v: savedMode || 'rev' });
       S.mode = savedMode || 'rev';
       requestWake();
@@ -617,7 +898,7 @@ async function renderOffline(spec){
 
   /* generic press helper */
   function press(el, down, up){
-    el.addEventListener('pointerdown', function(e){ e.preventDefault(); el.setPointerCapture && el.setPointerCapture(e.pointerId); el.classList.add('down'); down(e); });
+    el.addEventListener('pointerdown', function(e){ e.preventDefault(); try { if (el.setPointerCapture) el.setPointerCapture(e.pointerId); } catch (err) {} el.classList.add('down'); down(e); });
     var end = function(e){ if (!el.classList.contains('down')) return; el.classList.remove('down'); if (up) up(e); };
     el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); el.addEventListener('lostpointercapture', end);
   }
@@ -633,9 +914,39 @@ async function renderOffline(spec){
   Array.prototype.forEach.call(document.querySelectorAll('#modes .btn'), function(b){
     press(b, async function(){ if (!(await ensureAudio())) return; send({ t: 'mode', v: b.dataset.mode }); S.mode = b.dataset.mode; save(); });
   });
-  /* paddles */
-  press($('pup'), function(){ send({ t: 'shift', d: 1 }); });
-  press($('pdn'), function(){ send({ t: 'shift', d: -1 }); });
+  /* paddles — also manual overrides while Drive is auto-shifting */
+  press($('pup'), async function(){ if (!(await ensureAudio())) return; send({ t: 'shift', d: 1 }); });
+  press($('pdn'), async function(){ if (!(await ensureAudio())) return; send({ t: 'shift', d: -1 }); });
+  function closeSheet(){ $('sheet').classList.remove('show'); }
+  function openSheet(){
+    Array.prototype.forEach.call($('grid').children, function(b){ b.classList.toggle('on', b.dataset.id === engineId); });
+    $('sheet').classList.add('show');
+  }
+  var grid = $('grid');
+  ENGINES.forEach(function(e){
+    var b = document.createElement('button');
+    b.type = 'button'; b.textContent = e.name; b.dataset.id = e.id;
+    b.addEventListener('pointerdown', function(ev){ ev.preventDefault(); ev.stopPropagation(); chooseEngine(e.id); });
+    grid.appendChild(b);
+  });
+  press($('engBtn'), function(){ openSheet(); });
+  $('sheetClose').addEventListener('pointerdown', function(ev){ ev.preventDefault(); ev.stopPropagation(); closeSheet(); });
+  $('credBtn').addEventListener('pointerdown', function(ev){ ev.preventDefault(); ev.stopPropagation(); $('credbox').classList.add('show'); });
+  $('credClose').addEventListener('pointerdown', function(ev){ ev.preventDefault(); ev.stopPropagation(); $('credbox').classList.remove('show'); });
+  async function chooseEngine(id){
+    if (!engineById(id) || id === engineId) { closeSheet(); return; }
+    engineId = id; save(); paintEngine(); closeSheet();
+    if (!(await ensureAudio())) return;
+    send({ t: 'engine', spec: makeSpec(engineId, camId) });
+  }
+  function setCam(id){
+    if (!CAMS[id]) return;
+    camId = id; save(); paintEngine();
+    if (engineById(engineId).cammable) send({ t: 'cam', cam: CAMS[camId] });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('#cams .btn'), function(b){
+    press(b, function(){ setCam(b.dataset.cam); });
+  });
   /* launch */
   press($('launch'), function(){ send({ t: 'launch', on: true }); }, function(){ send({ t: 'launch', on: false }); });
   /* volume / tunnel */
@@ -746,7 +1057,23 @@ async function renderOffline(spec){
 
   /* ========== tachometer drawing ========== */
   var dial = $('dial'), nd = $('needle'), dc = dial.getContext('2d'), nc = nd.getContext('2d'), CX = 600, CY = 600;
+  var gaugeRed = 8500, gaugeAccent = '#e5231b';
   function ang(r){ return (135 + 270 * r / 10000) * Math.PI / 180; }
+  function paintEngine(){
+    var e = engineById(engineId) || ENGINES[0];
+    $('engName').textContent = e.name;
+    var title = $('title');
+    title.textContent = e.name;
+    title.style.color = e.color;
+    title.style.fontSize = e.name.length > 18 ? '30px' : '44px';
+    stage.style.setProperty('--accent', e.color);
+    $('cams').classList.toggle('show', !!e.cammable);
+    Array.prototype.forEach.call(document.querySelectorAll('#cams .btn'), function(b){ b.classList.toggle('sel', b.dataset.cam === camId); });
+    gaugeRed = e.redline;
+    gaugeAccent = e.color;
+    if (typeof lastLed !== 'undefined') lastLed = -1;
+    drawDial();
+  }
   function drawDial(){
     var c = dc; c.clearRect(0, 0, 1200, 1200);
     var bg = c.createRadialGradient(CX, CY - 80, 60, CX, CY, 590); bg.addColorStop(0, '#171a22'); bg.addColorStop(0.7, '#0a0b0f'); bg.addColorStop(1, '#050608');
@@ -754,20 +1081,20 @@ async function renderOffline(spec){
     c.lineWidth = 10; c.strokeStyle = '#2a2f39'; c.beginPath(); c.arc(CX, CY, 586, 0, 7); c.stroke();
     c.lineWidth = 3; c.strokeStyle = '#14171d'; c.beginPath(); c.arc(CX, CY, 560, 0, 7); c.stroke();
     // red zone
-    c.save(); c.shadowColor = 'rgba(255,40,20,.8)'; c.shadowBlur = 24; c.lineWidth = 26; c.strokeStyle = '#e5231b'; c.lineCap = 'butt';
-    c.beginPath(); c.arc(CX, CY, 520, ang(8500), ang(10000)); c.stroke(); c.restore();
+    c.save(); c.shadowColor = gaugeAccent; c.shadowBlur = 24; c.lineWidth = 26; c.strokeStyle = gaugeAccent; c.lineCap = 'butt';
+    c.beginPath(); c.arc(CX, CY, 520, ang(gaugeRed), ang(10000)); c.stroke(); c.restore();
     // ticks
     for (var i = 0; i <= 50; i++) {
       var r = i * 200, a = ang(r), maj = i % 5 === 0, red = r >= 8500, len = maj ? 58 : 28, ro = 494, ri = ro - len;
-      c.lineWidth = maj ? 9 : 4; c.strokeStyle = red ? '#ff6a5e' : (maj ? '#f1ede4' : '#7c828e');
+      c.lineWidth = maj ? 9 : 4; c.strokeStyle = (r >= gaugeRed) ? '#ff6a5e' : (maj ? '#f1ede4' : '#7c828e');
       c.beginPath(); c.moveTo(CX + Math.cos(a) * ri, CY + Math.sin(a) * ri); c.lineTo(CX + Math.cos(a) * ro, CY + Math.sin(a) * ro); c.stroke();
     }
     c.font = 'italic 800 78px "Eurostile","DIN Alternate","Segoe UI",Roboto,Arial,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    for (var k = 0; k <= 10; k++) { var aa = ang(k * 1000); c.fillStyle = k >= 9 ? '#ff6a5e' : '#f1ede4'; c.fillText(String(k), CX + Math.cos(aa) * 392, CY + Math.sin(aa) * 392); }
+    for (var k = 0; k <= 10; k++) { var aa = ang(k * 1000); c.fillStyle = k * 1000 >= gaugeRed - 200 ? '#ff6a5e' : '#f1ede4'; c.fillText(String(k), CX + Math.cos(aa) * 392, CY + Math.sin(aa) * 392); }
     c.font = '700 26px "Eurostile","Segoe UI",Roboto,Arial,sans-serif'; c.fillStyle = '#59606d';
     c.fillText('x1000 r/min', CX, 1000);
   }
-  drawDial();
+  paintEngine();
   var rpmD = 0, ledEls = [];
   var leds = $('leds');
   for (var li = 0; li < 15; li++) { var e = document.createElement('i'); e.className = li < 5 ? 'g' : li < 10 ? 'a' : 'r'; leds.appendChild(e); ledEls.push(e); }
@@ -775,9 +1102,9 @@ async function renderOffline(spec){
     var c = nc; c.clearRect(0, 0, 1200, 1200);
     var a = ang(r), a0 = ang(0);
     // sweep
-    var hot = r > 8500;
+    var hot = r > gaugeRed;
     c.save(); c.lineCap = 'round'; c.lineWidth = 12; c.shadowBlur = 20;
-    var col = cut ? '#7fb8ff' : (hot ? '#ff3a24' : '#ff8a2a'); c.strokeStyle = col; c.shadowColor = col;
+    var col = cut ? '#7fb8ff' : (hot ? gaugeAccent : '#ff8a2a'); c.strokeStyle = col; c.shadowColor = col;
     c.globalAlpha = 0.85; c.beginPath(); c.arc(CX, CY, 566, a0, a); c.stroke(); c.restore();
     // needle
     c.save(); c.shadowColor = cut ? '#7fb8ff' : '#ff3a24'; c.shadowBlur = 26;
@@ -795,10 +1122,13 @@ async function renderOffline(spec){
     requestAnimationFrame(frame);
     var tgt = S.rpm || 0; rpmD += (tgt - rpmD) * 0.45; if (Math.abs(tgt - rpmD) < 1) rpmD = tgt;
     drawNeedle(rpmD, S.cut);
-    var lit = rpmD < 5500 ? 0 : Math.min(15, Math.floor((rpmD - 5500) / 233) + 1), key = lit + (S.cut ? 100 : 0);
+    var led0 = gaugeRed * 0.62, ledSpan = Math.max(200, (gaugeRed - led0) / 15);
+    var lit = rpmD < led0 ? 0 : Math.min(15, Math.floor((rpmD - led0) / ledSpan) + 1), key = lit + (S.cut ? 100 : 0) + gaugeRed;
     if (key !== lastLed) { lastLed = key; ledEls.forEach(function(el, i){ el.classList.toggle('on', i < lit); }); leds.classList.toggle('cut', S.cut); }
     setText('rpmn', String(Math.round(rpmD / 10) * 10));
-    setText('gear', S.gear > 0 ? String(S.gear) : 'N');
+    setText('gearn', S.gear > 0 ? String(S.gear) : 'N');
+    var hb = $('holdb'), holdOn = !!S.hold && S.st === 'run';
+    if (holdOn !== hb.classList.contains('on')) { hb.classList.toggle('on', holdOn); hb.textContent = holdOn ? 'HOLD' : ''; }
     setText('mphn', String(Math.round(S.v)));
     var thr = Math.round((S.thr || 0) * 100);
     $('pfill').style.height = thr + '%'; setText('ppct', thr + '%');
@@ -826,7 +1156,7 @@ async function renderOffline(spec){
     // enable/disable
     var run = st === 'run';
     $('pedal').classList.toggle('dis', d); setText('phint', d ? 'DRIVE MODE · GPS SPEED CONTROLS THE THROTTLE' : 'HOLD & SLIDE UP FOR MORE');
-    $('pup').classList.toggle('dis', d || !run); $('pdn').classList.toggle('dis', d || !run);
+    $('pup').classList.toggle('dis', !run); $('pdn').classList.toggle('dis', !run);
     $('launch').classList.toggle('dis', d || !run);
     $('launch').classList.toggle('hold', !!S.launch); $('launch').classList.toggle('go', !!S.launchGo && !S.launch);
     setText('launchS', S.launch ? 'REVS PINNED — RELEASE TO GO' : S.launchGo ? 'GO GO GO' : 'Hold to pin revs · release to go');
@@ -836,9 +1166,9 @@ async function renderOffline(spec){
       var m = '', cls = '';
       if (st === 'off') m = 'TAP START — OR DRIVE TO FOLLOW YOUR SPEED';
       else if (st === 'crank') m = 'STARTING…';
-      else if (d) m = S.gear === 0 ? 'DRIVE MODE · WAITING FOR SPEED' : 'DRIVE MODE · GEAR ' + S.gear + ' OF 7';
+      else if (d) m = S.gear === 0 ? 'DRIVE MODE · WAITING FOR SPEED' : ('DRIVE MODE · GEAR ' + S.gear + ' OF ' + (S.gears || 7) + (S.hold ? ' · HOLD' : ''));
       else if (S.mode === 'rev') m = 'FREE REV · HOLD THE PEDAL';
-      else if (S.mode === 'auto') m = 'AUTO · PEDAL LAUNCHES THE CAR THROUGH 7 GEARS';
+      else if (S.mode === 'auto') m = 'AUTO · PEDAL LAUNCHES THE CAR THROUGH ' + (S.gears || 7) + ' GEARS';
       else m = 'MANUAL · USE THE PADDLES';
       if (S.cut) m = 'REV LIMITER'; cls = S.cut ? 'warn' : '';
       setText('msg', m); $('msg').className = 'abs ' + cls;
@@ -846,7 +1176,8 @@ async function renderOffline(spec){
   }
   requestAnimationFrame(frame);
 
-  window.V12 = { renderOffline: renderOffline, get state(){ return S; }, send: send, ensureAudio: ensureAudio, get graph(){ return G; }, get ctx(){ return ctx; }, get gps(){ return gpsInfo; } };
+  window.V12 = { renderOffline: renderOffline, get state(){ return S; }, send: send, ensureAudio: ensureAudio, get graph(){ return G; }, get ctx(){ return ctx; }, get gps(){ return gpsInfo; },
+    engines: ENGINES, cams: CAMS, makeSpec: makeSpec, chooseEngine: chooseEngine, setCam: setCam, get engineId(){ return engineId; }, get camId(){ return camId; } };
 })();
 
 </script></body></html>

@@ -1,0 +1,141 @@
+{
+  "sr": 48000,
+  "banks": {
+    "v8": [
+      {
+        "rpm": 800,
+        "load": "on",
+        "file": "v8-800.m4a",
+        "gain": 1.45,
+        "seam": 1.13
+      },
+      {
+        "rpm": 1200,
+        "load": "on",
+        "file": "v8-1200.m4a",
+        "gain": 1.0,
+        "seam": 0.37
+      },
+      {
+        "rpm": 2200,
+        "load": "on",
+        "file": "v8-2200.m4a",
+        "gain": 1.0,
+        "seam": 0.78
+      },
+      {
+        "rpm": 2950,
+        "load": "on",
+        "file": "v8-2950.m4a",
+        "gain": 1.05,
+        "seam": 1.25
+      },
+      {
+        "rpm": 3500,
+        "load": "on",
+        "file": "v8-3500.m4a",
+        "gain": 1.05,
+        "seam": 0.06
+      }
+    ],
+    "v12": [
+      {
+        "rpm": 1500,
+        "load": "on",
+        "file": "v12-1500.m4a",
+        "gain": 1.0,
+        "seam": 0.28
+      },
+      {
+        "rpm": 2000,
+        "load": "on",
+        "file": "v12-2000.m4a",
+        "gain": 1.0,
+        "seam": 3.0
+      },
+      {
+        "rpm": 2900,
+        "load": "on",
+        "file": "v12-2900.m4a",
+        "gain": 1.05,
+        "seam": 0.98
+      },
+      {
+        "rpm": 3500,
+        "load": "on",
+        "file": "v12-3500.m4a",
+        "gain": 1.05,
+        "seam": 0.71
+      },
+      {
+        "rpm": 4100,
+        "load": "on",
+        "file": "v12-4100.m4a",
+        "gain": 1.08,
+        "seam": 0.25
+      }
+    ],
+    "flat6": [
+      {
+        "rpm": 820,
+        "load": "off",
+        "file": "f6-820.m4a",
+        "gain": 0.95,
+        "seam": 0.13
+      },
+      {
+        "rpm": 900,
+        "load": "on",
+        "file": "f6-900.m4a",
+        "gain": 1.0,
+        "seam": 0.62
+      },
+      {
+        "rpm": 2300,
+        "load": "on",
+        "file": "f6-2300.m4a",
+        "gain": 1.05,
+        "seam": 1.61
+      },
+      {
+        "rpm": 4800,
+        "load": "on",
+        "file": "f6-4800.m4a",
+        "gain": 1.1,
+        "seam": 0.26
+      }
+    ],
+    "v10": [
+      {
+        "rpm": 1200,
+        "load": "on",
+        "file": "v10-1200.m4a",
+        "gain": 1.0,
+        "seam": 2.0
+      },
+      {
+        "rpm": 2300,
+        "load": "on",
+        "file": "v10-2300.m4a",
+        "gain": 1.05,
+        "seam": 0.55
+      }
+    ],
+    "i6": [
+      {
+        "rpm": 2100,
+        "load": "off",
+        "file": "i6-2100-off.m4a",
+        "gain": 0.9,
+        "seam": 0.47
+      },
+      {
+        "rpm": 2100,
+        "load": "on",
+        "file": "i6-2100-on.m4a",
+        "gain": 1.05,
+        "seam": 2.07
+      }
+    ]
+  }
+}
