@@ -155,10 +155,10 @@ html,body{margin:0;height:100%;background:#030406;overflow:hidden;overscroll-beh
   <h2>Recording credits</h2>
   <p>Loops were cut from these recordings, loudness-matched, and crossfaded. Starter, overrun pops, the 429 timing-chain whine, and the turbo whistle are synthesized. No brand logos are used.</p>
   <h3>Italian V12</h3>
-  <p>Ferrari F50 engine and exhaust, recorded by randomcarssounds. <a href="https://commons.wikimedia.org/wiki/File:Ferrari_F50_-_engine_and_exhaust_sound_(YouTube_lXnOouQrUtM).opus">Wikimedia Commons</a>. License <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. The recording tops out around 4,100 rpm, so the last part of the climb to 9,000 is extended in pitch.</p>
+  <p>Ferrari F50 engine and exhaust, recorded by randomcarssounds. <a href="https://commons.wikimedia.org/wiki/File:Ferrari_F50_-_engine_and_exhaust_sound_(YouTube_lXnOouQrUtM).opus">Wikimedia Commons</a>. License <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. Loops run to about 4,500 rpm. Above that the top loop is held instead of stretched.</p>
   <h3>1969 Ford 429 Cammer V8</h3>
-  <p>Idle and low rpm: “Rough Idle-V-8HotRod” by Ears68, a hot-rod V8 with a rough idle. <a href="https://freesound.org/people/Ears68/sounds/213976/">Freesound 213976</a>. License <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>. The reachable file is the Freesound HQ preview. This is not a documented 1969 429 SOHC recording.</p>
-  <p>On-throttle midrange: Ford Mustang GT (S550) engine and exhaust, recorded by Cestni dirkač. <a href="https://commons.wikimedia.org/wiki/File:Ford_Mustang_GT_(S550)_-_engine_and_exhaust_sound_(YouTube_2ceiDjGgpI8).opus">Wikimedia Commons</a>. License <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. That car is a modern 5.0 V8. The overhead-cam chain whine is synthesized.</p>
+  <p>Idle: “Rough Idle-V-8HotRod” by Ears68. <a href="https://freesound.org/people/Ears68/sounds/213976/">Freesound 213976</a>. <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>. Not a documented 1969 429 cammer.</p>
+  <p>Rev layers: Plymouth Duster and Dodge Super Bee by DREAMGOATINC, Oldsmobile 442 by Luciano's Classics (<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> on Wikimedia), and “Big Block V8 Rev 2” by Henaway (<a href="https://freesound.org/people/Henaway/sounds/127981/">Freesound 127981</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>) at about 3,600 rpm. The chain whine is synthesized. Full list is in CREDITS.md.</p>
   <h3>Flat-Six Boxer</h3>
   <p>Porsche 911 GT3 RS (991) engine and exhaust, recorded by Automotion Media. <a href="https://commons.wikimedia.org/wiki/File:Porsche_911_GT3_RS_(991)_-_engine_and_exhaust_sound_(YouTube_otznJ2rBoks).opus">Wikimedia Commons</a>. License <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.</p>
   <h3>Turbo Inline-Six</h3>
@@ -273,24 +273,25 @@ function V12Core(sr, seed){
     }
   }
   function driveStep(dt){
-    var age = tNow - gps.t, pred = 0;
-    if (gps.n > 0) {
-      pred = gps.mph + gps.acc * Math.min(age, 1.2);
-      if (age > 3) pred *= Math.max(0, 1 - (age - 3) / 3);
+    var age = tNow - gps.t;
+    var mph = gps.mph || 0;
+    if (mph < 2.5) mph = 0;
+    var pred = 0;
+    if (gps.n > 0 && mph >= 2.5) {
+      pred = mph;
+      if (age > 1.2) pred *= Math.max(0, 1 - (age - 1.2) / 1.8);
     }
-    if (pred < 0) pred = 0;
+    if (pred < 2.5) pred = 0;
     var vOld = m.v;
-    m.v += (pred - m.v) * (1 - Math.exp(-dt / 0.30));
-    if (m.v < 0.15 && pred < 0.3) m.v = 0;
-    m.aSm += ((m.v - vOld) / dt - m.aSm) * (1 - Math.exp(-dt / 0.25));
-    var a = m.aSm, t;
-    if (a < -0.9) t = 0;
-    else {
-      var cruise = m.v > 1.0 ? 0.06 + 0.0009 * m.v : 0;
-      if (a < 0) cruise *= (1 + a / 0.9);
-      t = Math.max(cruise, a > 0.25 ? 0.10 + a * 0.095 : 0);
-    }
-    m.thrSim += (clamp(t, 0, 1) - m.thrSim) * (1 - Math.exp(-dt / 0.12));
+    m.v += (pred - m.v) * (1 - Math.exp(-dt / 0.75));
+    if (m.v < 2.5 && pred < 2.5) { m.v = 0; m.aSm = 0; m.thrSim = 0; return; }
+    var instA = dt > 0 ? (m.v - vOld) / dt : 0;
+    m.aSm += (instA - m.aSm) * (1 - Math.exp(-dt / 0.6));
+    var a = m.aSm, t = 0;
+    if (a < -1.2) t = 0;
+    else if (a > 1.8 && m.v > 4) t = Math.min(0.75, 0.05 + (a - 1.8) * 0.045);
+    else if (m.v > 6) t = Math.min(0.3, 0.03 + 0.0032 * (m.v - 6));
+    m.thrSim += (clamp(t, 0, 1) - m.thrSim) * (1 - Math.exp(-dt / 0.2));
   }
   function stepRun(dt){
     var catching = m.catchT >= 0;
@@ -305,6 +306,7 @@ function V12Core(sr, seed){
     var rate = m.drive ? 40 : (thrT > m.thr ? 9 : 12);
     m.thr += clamp(thrT - m.thr, -rate * dt, rate * dt);
     var thrE = m.thr, sh = m.shift;
+    if (!m.launchHold && m.launchAuto <= 0 && thrE < 0.04 && m.v < 2) m.launchSlip = 0;
     if (sh) {
       sh.t += dt; var f = sh.t / sh.dur;
       if (sh.kind === 'up') thrE = f < 0.55 ? 0 : thrE * clamp((f - 0.55) / 0.45, 0, 1);
@@ -499,16 +501,18 @@ function V12Core(sr, seed){
         } else { m.drive = false; if (m.mode === 'rev') m.v = 0; }
         break;
       case 'gps':
-        var mph = Math.max(0, +c.mph || 0);
-        if (gps.n > 0) {
-          var dt = tNow - gps.t;
-          if (dt > 0.3 && dt < 3) { var ai = clamp((mph - gps.mph) / dt, -25, 25); gps.acc = gps.acc * 0.4 + ai * 0.6; }
-          else if (dt >= 3) gps.acc = 0;
-        } else m.v = Math.min(mph, m.v + 0); 
+        var raw = Math.max(0, +c.mph || 0);
+        if (raw < 2.5) raw = 0;
+        if (gps.sm == null) gps.sm = 0;
+        if (Math.abs(raw - gps.sm) < 2 && raw < 8 && gps.sm < 8) raw = gps.sm < 2.5 ? 0 : gps.sm;
+        gps.sm += (raw - gps.sm) * 0.4;
+        if (gps.sm < 2.5) gps.sm = 0;
+        var mph = gps.sm;
+        gps.acc = 0;
         gps.pmph = gps.mph; gps.pt = gps.t; gps.t = tNow; gps.mph = mph; gps.n++;
         if (gps.n === 1 && m.drive) { m.v = mph; m.gear = chooseGear(mph); }
         break;
-      case 'gpsreset': gps.n = 0; gps.acc = 0; gps.t = -99; break;
+      case 'gpsreset': gps.n = 0; gps.acc = 0; gps.sm = 0; gps.mph = 0; gps.t = -99; break;
     }
   }
   function schedule(list){ queue = list.slice().sort(function(a, b){ return a.t - b.t; }); }
@@ -565,7 +569,7 @@ function V12Core(sr, seed){
     return { A: A, B: B, u: u };
   }
   function take(loop, playRpm){
-    var rate = clamp(playRpm / loop.rpm, 0.78, 1.28);
+    var rate = clamp(playRpm / loop.rpm, 0.85, 1.15);
     var pos = loop.pos, i0 = pos | 0, frac = pos - i0, i1 = i0 + 1;
     if (i0 >= loop.len) i0 = 0;
     if (i1 >= loop.len) i1 = 0;
@@ -612,8 +616,7 @@ function V12Core(sr, seed){
       var play = Math.max(80, rpm);
       var pon = hasSamp ? pairOf(onL, play) : null;
       var poff = hasSamp && offL.length ? pairOf(offL, play) : null;
-      var cover = hasSamp ? onL[onL.length - 1].rpm * 1.28 : LIMIT;
-      var synthMix = hasSamp ? clamp((play - cover) / Math.max(500, LIMIT - cover), 0, 1) : 1;
+      var synthMix = hasSamp ? 0 : 1;
       var thrNow = m.thr;
       var gOnE = Math.sin(clamp(thrNow, 0, 1) * 1.5707963), gOffE = Math.cos(clamp(thrNow, 0, 1) * 1.5707963);
       var nearIdle = CAM ? (play < 1500 && thrNow < 0.45) : (play < IDLE * 1.8 && thrNow < 0.34);
@@ -810,7 +813,7 @@ var CAMS = {
 var V12_TQ = [[0,0.5],[1000,0.52],[2500,0.7],[4000,0.88],[5500,0.96],[7000,1],[8200,0.95],[9000,0.86],[10000,0.7]];
 var ENGINES = [
   { id:'v12', name:'Italian V12', bank:'v12', cyl:12, idle:1000, redline:9000, launch:5500, gears:7, top:[42,66,92,122,155,190,215], fly:1, tq:V12_TQ, color:'#e5231b', rasp:0.15, idleBoost:1 },
-  { id:'cammer429', name:'1969 Ford 429 Cammer V8', bank:'v8', cyl:8, idle:775, redline:7000, launch:4300, gears:4, top:[46,78,114,158], fly:0.4, tq:[[0,0.32],[700,0.4],[1400,0.55],[2500,0.82],[3600,1],[5000,1.08],[6200,0.96],[7000,0.8],[8000,0.55]], color:'#e6a23c', chain:true, cammable:true, rasp:1, idleBoost:1.55 },
+  { id:'cammer429', name:'1969 Ford 429 Cammer V8', bank:'v8', cyl:8, idle:775, redline:7000, launch:4300, gears:4, top:[46,78,114,158], fly:0.2, tq:[[0,0.32],[700,0.4],[1400,0.55],[2500,0.82],[3600,1],[5000,1.08],[6200,0.96],[7000,0.8],[8000,0.55]], color:'#e6a23c', chain:true, cammable:true, rasp:1, idleBoost:1.55 },
   { id:'flat6', name:'Flat-Six Boxer', bank:'flat6', cyl:6, idle:900, redline:9000, launch:5600, gears:7, top:[40,62,88,116,146,176,206], fly:0.88, tq:V12_TQ, color:'#4aa3ff', rasp:0.35, idleBoost:1 },
   { id:'i6t', name:'Turbo Inline-Six', bank:'i6', cyl:6, idle:800, redline:7500, launch:4200, gears:6, top:[36,60,88,118,152,190], fly:0.7, tq:[[0,0.4],[800,0.48],[1800,0.62],[3000,0.9],[4500,1.12],[6000,1.05],[7500,0.9],[8500,0.7]], color:'#3dce8a', turbo:true, rasp:0.2, idleBoost:1 },
   { id:'v10', name:'V10 Supercar', bank:'v10', cyl:10, idle:1200, redline:8700, launch:5400, gears:7, top:[38,60,84,112,142,172,204], fly:0.92, tq:V12_TQ, color:'#c86bff', rasp:0.25, idleBoost:1 }
@@ -1036,7 +1039,7 @@ async function renderOffline(spec){
     lastPos = { lat: c.latitude, lon: c.longitude, ts: p.timestamp };
     gpsInfo.acc = c.accuracy; gpsInfo.err = '';
     if (mph == null) { gpsInfo.src = 'nospeed'; return; }
-    if (mph < 0.6) mph = 0;
+    if (mph < 2.5) mph = 0;
     gpsInfo.src = src; gpsInfo.fixes++; gpsInfo.lastT = performance.now(); gpsInfo.mph = mph;
     send({ t: 'gps', mph: mph });
   }
